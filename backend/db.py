@@ -14,8 +14,19 @@ def database_url() -> str:
     return url
 
 
+_schema_ready = False
+
+
 def connect() -> psycopg.Connection:
     return psycopg.connect(database_url(), row_factory=dict_row)
+
+
+def ensure_schema() -> None:
+    global _schema_ready
+    if _schema_ready:
+        return
+    migrate()
+    _schema_ready = True
 
 
 def migrate() -> None:

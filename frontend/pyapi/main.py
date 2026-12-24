@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from db import connect, migrate
+from db import connect, ensure_schema
 
 SESSION_COOKIE = "veriflow_session"
 SESSION_DAYS = 7
@@ -65,7 +65,6 @@ EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 PHONE_RE = re.compile(r"^[0-9]{10,15}$")
 
 app = FastAPI(title="VeriFlow API", version="2.0.0")
-fail_once_seen: set[str] = set()
 attempts: dict[str, tuple[int, float]] = {}
 
 
@@ -86,7 +85,14 @@ class VerifyBody(BaseModel):
 
 @app.on_event("startup")
 def on_startup() -> None:
-    migrate()
+    ensure_schema()
+
+
+@app.middleware("http")
+async def prepare_schema(request: Request, call_next):
+    if request.url.path not in {"/health", "/api/health"}:
+        ensure_schema()
+    return await call_next(request)
 
 
 def refuse_cross_site_writes(request: Request) -> None:
@@ -354,6 +360,21 @@ def get_application(application_id: str, request: Request) -> dict[str, Any]:
     return {"application": record_from_row(row, True)}
 
 
+def claim_fail_once(user_id: str, attempt_key: str) -> bool:
+    with connect() as conn:
+        row = conn.execute(
+            """
+            insert into verify_fail_once (user_id, attempt_key)
+            values (%s, %s)
+            on conflict do nothing
+            returning attempt_key
+            """,
+            (user_id, attempt_key),
+        ).fetchone()
+        conn.commit()
+    return row is not None
+
+
 @app.post("/api/verify")
 async def verify(
     request: Request,
@@ -365,11 +386,8 @@ async def verify(
     if not jpeg_ok(body.documentImage) or not jpeg_ok(body.selfieImage):
         raise HTTPException(status_code=400, detail="invalid")
     details = clean_details(body.flow, body.details)
-    if simulate == "fail_once":
-        key = f"{user['id']}:{body.attemptKey}"
-        if key not in fail_once_seen:
-            fail_once_seen.add(key)
-            raise HTTPException(status_code=503, detail="simulated_failure")
+    if simulate == "fail_once" and claim_fail_once(user["id"], body.attemptKey):
+        raise HTTPException(status_code=503, detail="simulated_failure")
     if simulate == "slow":
         await asyncio.sleep(2.5)
 
