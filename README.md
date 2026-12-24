@@ -49,7 +49,7 @@ A person can only read their own applications. The list shows the latest 50.
 
 ## Run locally
 
-Postgres must be running. If `DATABASE_URL` is unset, the API uses `postgresql://veriflow:veriflow@127.0.0.1:5432/veriflow`.
+Postgres must be running, and `DATABASE_URL` must point at that database.
 
 ```bat
 cd backend

@@ -115,7 +115,7 @@ The camera uses `getUserMedia` and needs a secure context. The document camera p
 
 ## Hosting
 
-The published app is the `frontend` folder. It declares a Postgres database. FastAPI reads `DATABASE_URL`. If that variable is missing on the published host, the API refuses to fall back to the local database.
+The published app is the `frontend` folder. It declares a Postgres database. FastAPI reads `DATABASE_URL` and refuses to start without it.
 
 On startup, and again on an `/api` request, Next.js checks `http://127.0.0.1:3848/api/health`. If the check fails, it installs `frontend/pyapi/requirements.txt` when needed and starts uvicorn from `frontend/pyapi`.
 

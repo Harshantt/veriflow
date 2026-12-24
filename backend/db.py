@@ -6,16 +6,12 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 
-LOCAL_DATABASE_URL = "postgresql://veriflow:veriflow@127.0.0.1:5432/veriflow"
-
 
 def database_url() -> str:
     url = os.getenv("DATABASE_URL", "").strip()
-    if url:
-        return url
-    if os.getenv("CURSOR_APP_ID", "").strip():
+    if not url:
         raise RuntimeError("DATABASE_URL is not set")
-    return LOCAL_DATABASE_URL
+    return url
 
 
 def connect() -> psycopg.Connection:
