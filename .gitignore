@@ -1,0 +1,16 @@
+node_modules
+dist
+.venv
+__pycache__
+*.pyc
+.playwright-mcp
+*.local
+.DS_Store
+frontend/test-results
+frontend/playwright-report
+frontend/blob-report
+frontend/coverage
+frontend/.next
+frontend/.pglite
+.next
+.pglite
