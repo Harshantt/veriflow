@@ -6,6 +6,14 @@ Use sample images only. VeriFlow does not check a government ID, run a liveness 
 
 The product requirements are in [PRD.md](PRD.md). The system design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Demo
+
+This recording shows account creation, Hindi and English, individual verification with sample photos, Fail once, Retry, and the saved application. The current app has no Sandbox label.
+
+<video controls width="720" src="docs/veriflow-demo.mp4"></video>
+
+[Open the demo video](docs/veriflow-demo.mp4)
+
 ## What a person can do
 
 1. Create an account or sign in with email and a password of 8 to 72 characters.
