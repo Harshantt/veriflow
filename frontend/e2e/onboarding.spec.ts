@@ -39,7 +39,7 @@ test('completes KYC and stores the application', async ({ page }) => {
 
   await page.getByLabel('Network').selectOption('fail_once')
   await page.getByRole('button', { name: 'Submit' }).click()
-  await expect(page.getByText(/Submit failed/)).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText(/first attempt failed on purpose/)).toBeVisible({ timeout: 15_000 })
   await page.getByRole('button', { name: 'Retry' }).click()
   await expect(page.getByText(/Accepted/)).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText(/VF-/)).toBeVisible()

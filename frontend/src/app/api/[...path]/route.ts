@@ -1,6 +1,9 @@
+import { ensureApi } from '@/server/ensureApi'
+
 const upstream = process.env.FASTAPI_URL?.replace(/\/$/, '') || 'http://127.0.0.1:3848'
 
 async function proxy(request: Request, path: string[]) {
+  await ensureApi()
   const incoming = new URL(request.url)
   const target = `${upstream}/api/${path.join('/')}${incoming.search}`
   const headers = new Headers()
